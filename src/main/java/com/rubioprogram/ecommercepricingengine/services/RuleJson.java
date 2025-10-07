@@ -20,7 +20,8 @@ public class RuleJson {
         try {
             ObjectMapper mapper = new ObjectMapper();
 
-            return mapper.readValue(json, new TypeReference<Map<String, String>>(){});
+            return mapper.readValue(json, new TypeReference<>() {
+            });
 
         } catch (Exception e) {
             throw new ErrorProcessingJson500Exception();

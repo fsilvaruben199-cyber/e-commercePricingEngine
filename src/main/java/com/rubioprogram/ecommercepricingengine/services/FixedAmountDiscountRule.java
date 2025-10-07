@@ -3,17 +3,15 @@ package com.rubioprogram.ecommercepricingengine.services;
 import com.rubioprogram.ecommercepricingengine.entities.AppliedRule;
 import com.rubioprogram.ecommercepricingengine.entities.PriceContext;
 import com.rubioprogram.ecommercepricingengine.entities.PricingRule;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component("FIXED")
+@AllArgsConstructor
 public class FixedAmountDiscountRule implements PriceRule {
     private final RuleJson ruleJson;
-
-    public FixedAmountDiscountRule(TaxRule taxRule, RuleJson ruleJson) {
-        this.ruleJson = ruleJson;
-    }
 
     @Override
     public PriceContext apply(PriceContext priceContext, PricingRule pricingRule) {

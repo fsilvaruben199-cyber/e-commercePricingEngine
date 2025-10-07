@@ -27,10 +27,6 @@ public class PriceContext {
 
     private final List<AppliedRule> appliedRules =  new ArrayList<>();
 
-    public void recalculateTotalPrice(){
-        this.totalPrice = totalPrice.multiply(BigDecimal.valueOf(quantity));
-    }
-
     public void addAppliedRule(AppliedRule appliedRule){
         this.appliedRules.add(appliedRule);
     }

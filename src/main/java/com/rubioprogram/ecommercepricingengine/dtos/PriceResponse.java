@@ -9,7 +9,9 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 public class PriceResponse {
-    private BigDecimal initialPrice;
-    private BigDecimal finalPrice;
+    private BigDecimal baseUnitPrice;
+    private BigDecimal finalUnitPrice;
+    private BigDecimal baseTotalPrice;
+    private BigDecimal finalTotalPrice;
     private List<AppliedRulesDto> appliedRules;
 }

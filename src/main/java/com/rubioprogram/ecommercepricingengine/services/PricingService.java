@@ -21,6 +21,7 @@ public class PricingService {
     private final PricingRuleRepository pricingRuleRepository;
     private final AppliedRuleMapper appliedRuleMapper;
     private final TaxRule taxRule;
+    private final FixedAmountDiscountRule fixedAmountDiscountRule;
 
     public PriceResponse calculatePrice(PriceRequest request){
         var product = productRepository.findById(request.getProductId()).orElse(null);
@@ -35,21 +36,26 @@ public class PricingService {
                 .quantity(request.getQuantity())
                 .customerGroup(group)
                 .cuponCode(request.getCuponCode())
-                .productPrice(product.getBasePrice())
-                .initialTotalPrice(product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())))
-                .finalTotalPrice(product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())))
+                .unitPrice(product.getBasePrice())
+                .totalPrice(product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())))
                 .build();
-
-        priceContext.recalculateTotalPrice();
 
         var pricingRule = pricingRuleRepository.findById(1L).orElse(null);
         if (pricingRule == null){
             throw new PricingRulesNotFound404Exception();
         }
 
+        var pricingRule2 = pricingRuleRepository.findById(2L).orElse(null);
+        if (pricingRule2 == null){
+            throw new PricingRulesNotFound404Exception();
+        }
+
+        priceContext = fixedAmountDiscountRule.apply(priceContext, pricingRule2);
+        System.out.println(priceContext);
         priceContext = taxRule.apply(priceContext, pricingRule);
 
-        return new PriceResponse(priceContext.getInitialTotalPrice(), priceContext.getFinalTotalPrice(), appliedRuleMapper.toDtoList(priceContext.getAppliedRules()));
+
+        return new PriceResponse(product.getBasePrice(), priceContext.getUnitPrice(),product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())), priceContext.getTotalPrice(), appliedRuleMapper.toDtoList(priceContext.getAppliedRules()));
 
     }
 }

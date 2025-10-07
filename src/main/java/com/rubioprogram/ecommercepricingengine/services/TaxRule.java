@@ -9,22 +9,29 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-@Component
+@Component("TAX")
 @AllArgsConstructor
 public class TaxRule implements PriceRule {
     private final RuleJson ruleJson;
 
+    /**
+     * Apply the pricing rules to priceContext object.
+     * @param priceContext - object with data of pricing
+     * @param pricingRule - object of pricing rule
+     * @return PriceContext object
+     */
     @Override
     public PriceContext apply(PriceContext priceContext, PricingRule pricingRule) {
 
-        var node = ruleJson.extractJson(pricingRule);
+        var map = ruleJson.convertJsonStringToMap(pricingRule.getConfigJson());
 
-        BigDecimal percentage = new BigDecimal(node.get("percentage").asText());
+        BigDecimal percentage = new BigDecimal(map.getOrDefault("percentage","0"));
+        BigDecimal initialTotalPrice = priceContext.getTotalPrice();
 
-        priceContext.setProductPrice(priceContext.getProductPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_DOWN));
-        priceContext.setFinalTotalPrice(priceContext.getFinalTotalPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_DOWN));
+        priceContext.setUnitPrice(priceContext.getUnitPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_UP));
+        priceContext.setTotalPrice(priceContext.getTotalPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_UP));
 
-        var deltaAmount = priceContext.calculateDelta();
+        var deltaAmount = priceContext.getTotalPrice().subtract(initialTotalPrice);
         var appliedRule = new AppliedRule(pricingRule.getName(), pricingRule.getType(),deltaAmount , "Taxa 23%");
 
         priceContext.addAppliedRule(appliedRule);

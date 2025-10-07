@@ -22,6 +22,6 @@ public class PricingRule {
 
     private int priority;
 
-    @Column(name = "config_json")
+    @Column(name = "config_json", columnDefinition = "json")
     private String configJson;
 }

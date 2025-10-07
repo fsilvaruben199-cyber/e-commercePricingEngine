@@ -7,6 +7,8 @@ import com.rubioprogram.ecommercepricingengine.dtos.PriceResponse;
 import com.rubioprogram.ecommercepricingengine.entities.AppliedRule;
 import com.rubioprogram.ecommercepricingengine.entities.CustomerGroup;
 import com.rubioprogram.ecommercepricingengine.entities.PriceContext;
+import com.rubioprogram.ecommercepricingengine.exceptions.PricingRulesNotFound404Exception;
+import com.rubioprogram.ecommercepricingengine.exceptions.ProductNotFound404Exception;
 import com.rubioprogram.ecommercepricingengine.mappers.AppliedRuleMapper;
 import com.rubioprogram.ecommercepricingengine.repositories.PricingRuleRepository;
 import lombok.AllArgsConstructor;
@@ -26,7 +28,7 @@ public class PricingService {
     public PriceResponse calculatePrice(PriceRequest request){
         var product = productRepository.findById(request.getProductId()).orElse(null);
         if (product == null){
-            throw new RuntimeException("Product not found");
+            throw new ProductNotFound404Exception();
         }
 
         CustomerGroup group = request.getCustomerGroup() != null ? CustomerGroup.valueOf(request.getCustomerGroup()): null;
@@ -44,7 +46,7 @@ public class PricingService {
 
         var pricingRule = pricingRuleRepository.findById(1L).orElse(null);
         if (pricingRule == null){
-            throw new RuntimeException("Pricing rule not found");
+            throw new PricingRulesNotFound404Exception();
         }
 
         ObjectMapper mapper = new ObjectMapper();

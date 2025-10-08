@@ -4,7 +4,6 @@ import com.rubioprogram.ecommercepricingengine.dtos.PriceRequest;
 import com.rubioprogram.ecommercepricingengine.dtos.PriceResponse;
 import com.rubioprogram.ecommercepricingengine.entities.CustomerGroup;
 import com.rubioprogram.ecommercepricingengine.entities.PriceContext;
-import com.rubioprogram.ecommercepricingengine.exceptions.PricingRulesNotFound404Exception;
 import com.rubioprogram.ecommercepricingengine.exceptions.ProductNotFound404Exception;
 import com.rubioprogram.ecommercepricingengine.mappers.AppliedRuleMapper;
 import com.rubioprogram.ecommercepricingengine.repositories.PricingRuleRepository;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.rubioprogram.ecommercepricingengine.repositories.ProductRepository;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -20,8 +20,7 @@ public class PricingService {
     private final ProductRepository productRepository;
     private final PricingRuleRepository pricingRuleRepository;
     private final AppliedRuleMapper appliedRuleMapper;
-    private final TaxRule taxRule;
-    private final FixedAmountDiscountRule fixedAmountDiscountRule;
+    private final Map<String, PriceRule> priceRules;
 
     public PriceResponse calculatePrice(PriceRequest request){
         var product = productRepository.findById(request.getProductId()).orElse(null);
@@ -40,20 +39,12 @@ public class PricingService {
                 .totalPrice(product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())))
                 .build();
 
-        var pricingRule = pricingRuleRepository.findById(1L).orElse(null);
-        if (pricingRule == null){
-            throw new PricingRulesNotFound404Exception();
-        }
+        var pricingRules = pricingRuleRepository.findByEnabledTrueOrderByPriority();
 
-        var pricingRule2 = pricingRuleRepository.findById(2L).orElse(null);
-        if (pricingRule2 == null){
-            throw new PricingRulesNotFound404Exception();
-        }
-
-        priceContext = fixedAmountDiscountRule.apply(priceContext, pricingRule2);
-        System.out.println(priceContext);
-        priceContext = taxRule.apply(priceContext, pricingRule);
-
+        pricingRules.forEach(pricingRule -> {
+            var priceRule = priceRules.get(pricingRule.getType().name());
+            priceRule.apply(priceContext, pricingRule);
+        });
 
         return new PriceResponse(product.getBasePrice(), priceContext.getUnitPrice(),product.getBasePrice().multiply(BigDecimal.valueOf(request.getQuantity())), priceContext.getTotalPrice(), appliedRuleMapper.toDtoList(priceContext.getAppliedRules()));
 

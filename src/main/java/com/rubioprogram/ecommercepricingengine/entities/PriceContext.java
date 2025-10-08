@@ -6,6 +6,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,22 @@ public class PriceContext {
 
     public void subtractToTotalPrice(BigDecimal amount){
         this.totalPrice = totalPrice.subtract(amount);
+    }
+
+    /**
+     * Apply the percentage discount to unit price and total price
+     * @param percentage Discount percentage Between 0-1
+     */
+    public void applyPercentageDiscount(BigDecimal percentage){
+        BigDecimal multiplier = BigDecimal.ONE.subtract(percentage);
+        this.unitPrice = unitPrice.multiply(multiplier).setScale(2, RoundingMode.HALF_DOWN);
+        this.totalPrice = totalPrice.multiply(multiplier).setScale(2, RoundingMode.HALF_DOWN);
+    }
+
+    public void applyTaxes(BigDecimal percentage){
+        BigDecimal multiplier = BigDecimal.ONE.add(percentage);
+        this.unitPrice = unitPrice.multiply(multiplier).setScale(2, RoundingMode.HALF_DOWN);
+        this.totalPrice = totalPrice.multiply(multiplier).setScale(2, RoundingMode.HALF_DOWN);
     }
 
 }

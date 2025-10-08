@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 @Component("TAX")
 @AllArgsConstructor
@@ -28,8 +27,7 @@ public class TaxRule implements PriceRule {
         BigDecimal percentage = new BigDecimal(map.getOrDefault("percentage","0"));
         BigDecimal initialTotalPrice = priceContext.getTotalPrice();
 
-        priceContext.setUnitPrice(priceContext.getUnitPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_UP));
-        priceContext.setTotalPrice(priceContext.getTotalPrice().multiply(percentage.add(BigDecimal.ONE)).setScale(2, RoundingMode.HALF_UP));
+        priceContext.applyTaxes(percentage);
 
         var deltaAmount = priceContext.getTotalPrice().subtract(initialTotalPrice);
         var appliedRule = new AppliedRule(pricingRule.getName(), pricingRule.getType(),deltaAmount , "Taxa 23%");

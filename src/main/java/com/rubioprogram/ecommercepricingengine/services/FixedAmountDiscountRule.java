@@ -17,22 +17,23 @@ public class FixedAmountDiscountRule implements PriceRule {
     public PriceContext apply(PriceContext priceContext, PricingRule pricingRule) {
 
         var map = ruleJson.convertJsonStringToMap(pricingRule.getConfigJson());
+        String cupon = map.getOrDefault("cupon", null);
 
-        if(map.get("cupon").equals(priceContext.getCuponCode())){
-            var amount = new BigDecimal(map.get("amount"));
-
-            priceContext.subtractToTotalPrice(amount);
-            System.out.println(priceContext.getUnitPrice());
-            System.out.println(priceContext.getTotalPrice());
-
-            var appliedRule = new AppliedRule(pricingRule.getName(), pricingRule.getType(),
-                    amount.negate(), "Applied cupon " +
-                    priceContext.getCuponCode() + " -" + amount + "€");
-
-            priceContext.addAppliedRule(appliedRule);
-
+        if(cupon == null || !map.get("cupon").equalsIgnoreCase(cupon)) {
             return priceContext;
         }
+
+        var amount = new BigDecimal(map.get("amount"));
+
+        priceContext.subtractToTotalPrice(amount);
+
+        var appliedRule = new AppliedRule(pricingRule.getName(), pricingRule.getType(),
+                amount.negate(), "Applied cupon " +
+                priceContext.getCuponCode());
+
+        priceContext.addAppliedRule(appliedRule);
+
         return priceContext;
+
     }
 }
